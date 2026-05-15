@@ -9,23 +9,9 @@ import sklearn
 movies=pd.read_csv('tmdb_5000_movies.csv')
 credits=pd.read_csv('tmdb_5000_credits.csv')
 
-# c=movies.head(1)['title'].values
-# print(c)
-
 movies=movies.merge(credits,on='title')
-#for creating tags find some useful colums in movie
-#genres -->type of movie like horrar, comedy, romanting
-#id -->useful for creating movie poster in website
-#keywords -->tags
-#title -->in english lag not original
-#overview -->movie summary 
-#cast
-#crew
-
-# print(movies.info()) for visite all colums of movie
 
 movies=movies[['movie_id','title','overview','genres','keywords','cast','crew']]
-#we want only movie_id, title and 
 
 #check null in movie
 movies.isnull().sum() #Returns the total count of null (missing or NaN) values for each column in the movies DataFrame.
@@ -33,15 +19,7 @@ movies.isnull().sum() #Returns the total count of null (missing or NaN) values f
 movies.dropna(inplace=True) #  Permanently removes any row that contains at least one null value from the movies DataFrame.
 #check duplicate data
 movies.duplicated().sum()
-
-# m=movies.iloc[0].genres
-#data show likw as 
-#[{"id": 28, "name": "Action"}, {"id": 12, "name": "Adventure"}, {"id": 14, "name": "Fantasy"}, {"id": 878, "name": "Science Fiction"}]
-#and we will apply preprocessing on genres colum and convert this dictionary data to 
-#['Action','Adventure',FFantasy','Scifi']
-
 # create a helper fun
-#import ast is convert string data to list data using literal_eval() function
 def convert(obj):
     l=[]
     for i in ast.literal_eval(obj):
@@ -75,9 +53,6 @@ movies['crew']=movies['crew'].apply(fetchDirector)
 
 #convert overview in str
 movies['overview']=movies['overview'].apply(lambda x:x.split())
-
-#apply transformation on genres, keywords, cast and crew for removing white spce in two words for make better identifier tag
-#like Sam worthings--> SamWorthings for create a uniq tag
 movies['genres']=movies['genres'].apply(lambda x:[i.replace(" ","") for i in x])
 movies['keywords']=movies['keywords'].apply(lambda x:[i.replace(" ","") for i in x])
 movies['crew']=movies['crew'].apply(lambda x:[i.replace(" ","") for i in x])
@@ -104,11 +79,7 @@ def stem(text):
 
 new_df['tags']=new_df['tags'].apply(stem)
 
-
 #Text vecterization--------------
-#find text similarity in tags colum in each movies, scoring movie similarity etail
-#convert text--> vector using 
-#marge tags and make a large tag --> find common text from large tags 
 from sklearn.feature_extraction.text import CountVectorizer
 cv=CountVectorizer(max_features=5000,stop_words="english")
 
@@ -129,13 +100,9 @@ def recommend(movie):
 
 recommend('Batman Begins')
 
-
-# pickle.dump(new_df.to_dict(),open('Movie_dict.pkl','wb'))
-
 f = open('Movie_dict.pkl','wb')
 pickle.dump(new_df.to_dict(), f)
-f.close() # Important!
+f.close()
 
-# pickle.dump(similarity,open('similarity.pkl','wb'))
 with open('similarity.pkl', 'wb') as f:
     pickle.dump(similarity, f)
